@@ -38,13 +38,25 @@ data class Product(
     val rating: Double
 )
 
+data class RegisterResponse(
+    val message: String,
+    val user: User,
+    val token: String
+)
+
+data class User(
+    val id: Int,
+    val name: String,
+    val email: String
+)
+
+
 interface ApiService {
 
-    // REGISTER → returns text only
     @POST("register")
     suspend fun register(
         @Body req: RegisterRequest
-    ): Response<String>
+    ): Response<RegisterResponse>
 
     // LOGIN → returns { "token": "..." }
     @POST("login")

@@ -47,20 +47,29 @@ class AuthViewModel @Inject constructor(
         }
     }
 
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading = _isLoading.asStateFlow()
+
+    private val _error = MutableStateFlow<String?>(null)
+    val error = _error.asStateFlow()
+
+    private val _isSuccess = MutableStateFlow(false)
+    val isSuccess = _isSuccess.asStateFlow()
+
     fun register(name: String, email: String, password: String) {
         viewModelScope.launch {
-            _loading.value = true
-            _errorMessage.value = null
-            _success.value = null
+            _isLoading.value = true
+            _error.value = null
 
             val result = repository.register(name, email, password)
 
-            _loading.value = false
+            _isLoading.value = false
 
             if (result.isSuccess) {
-                _success.value = true
+                _isSuccess.value = true
             } else {
-                _errorMessage.value = result.exceptionOrNull()?.message ?: "Registration failed"
+                _error.value =
+                    result.exceptionOrNull()?.message ?: "Registration failed"
             }
         }
     }

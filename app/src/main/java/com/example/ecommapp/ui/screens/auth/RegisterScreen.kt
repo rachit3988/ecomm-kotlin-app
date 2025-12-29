@@ -35,6 +35,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.example.ecommapp.ui.navigation.Routes
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -52,6 +53,18 @@ fun RegisterScreen(
     val success by viewModel.success.collectAsState()
 
     val snackbarHostState = remember { SnackbarHostState() }
+
+    val isSuccess by viewModel.isSuccess.collectAsState()
+    val isLoading by viewModel.isLoading.collectAsState()
+    val error by viewModel.error.collectAsState()
+
+    LaunchedEffect(isSuccess) {
+        if (isSuccess) {
+            navController.navigate(Routes.HOME) {
+                popUpTo(Routes.REGISTER) { inclusive = true }
+            }
+        }
+    }
 
     LaunchedEffect(success) {
         if (success == true) {

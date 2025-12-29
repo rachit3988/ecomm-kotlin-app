@@ -5,6 +5,7 @@ import com.example.ecommapp.data.network.ApiService
 import com.example.ecommapp.data.network.LoginRequest
 import com.example.ecommapp.data.network.LoginResponse
 import com.example.ecommapp.data.network.RegisterRequest
+import com.example.ecommapp.data.network.RegisterResponse
 import com.example.ecommapp.data.network.TokenDataStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import javax.inject.Inject
@@ -21,19 +22,27 @@ class AuthRepository @Inject constructor(
         name: String,
         email: String,
         password: String
-    ): Result<String> {
+    ): Result<RegisterResponse> {
         return try {
             val response = apiService.register(
                 RegisterRequest(name, email, password)
             )
 
             if (response.isSuccessful) {
-                val message = response.body() ?: "Success"
-                Result.success(message)
+                val body = response.body()
+
+                if (body != null && body.token.isNotEmpty()) {
+                    tokenDataStore.saveToken(body.token)
+
+                    authState.value = AuthState.Authenticated
+
+                    Result.success(body)
+                } else {
+                    Result.failure(Exception("Invalid register response"))
+                }
             } else {
                 Result.failure(Exception("Register failed: ${response.code()}"))
             }
-
         } catch (e: Exception) {
             Result.failure(e)
         }
